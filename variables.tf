@@ -33,6 +33,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_data_lake_gen2_filesystems : (
+        (can(regex("^\\$root$|^[0-9a-z-]+$", v.name))) && (length(v.name) >= 3 && length(v.name) <= 63) && (!can(regex("^-", v.name)))
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_data_lake_gen2_filesystems : (
+        v.default_encryption_scope == null || (can(regex("^[0-9a-zA-Z]{4,63}$", v.default_encryption_scope)))
+      )
+    ])
+    error_message = "must be alphanumeric, and between 4 to 63 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_data_lake_gen2_filesystems : (
         v.owner == null || ((can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.owner))) || (contains(["$superuser"], v.owner)))
       )
     ])
@@ -70,6 +86,6 @@ EOT
     ])
     error_message = "must be a valid UUID"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
